@@ -3,6 +3,7 @@ pipeline {
 
     options {
         skipDefaultCheckout()
+        disableConcurrentBuilds()
     }
 
     environment {
@@ -21,7 +22,7 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                bat 'docker run --rm -v "%WORKSPACE%:/app" -w /app python:3.12-slim pip install --target /app/.ci-deps -r requirements.txt'
+                bat 'docker run --rm -v "%WORKSPACE%:/app" -w /app python:3.12-slim pip install --upgrade --target /app/.ci-deps -r requirements.txt'
             }
         }
 
@@ -39,25 +40,7 @@ pipeline {
 
         stage('Push Docker Image') {
             steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'dockerhub-new',
-                        usernameVariable: 'DOCKER_USER',
-                        passwordVariable: 'DOCKER_TOKEN'
-                    )
-                ]) {
-                    powershell '''
-                        $env:DOCKER_TOKEN | docker login -u $env:DOCKER_USER --password-stdin
-                        if ($LASTEXITCODE -ne 0) {
-                            throw "Docker login failed"
-                        }
-
-                        docker push "$($env:IMAGE_NAME):$($env:IMAGE_TAG)"
-                        if ($LASTEXITCODE -ne 0) {
-                            throw "Docker push failed"
-                        }
-                    '''
-                }
+                bat 'docker push %IMAGE_NAME%:%IMAGE_TAG%'
             }
         }
 
