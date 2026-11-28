@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    image: my-flask-app
+    ports:
+      - "5000:5000"
+    environment:
+      APP_NAME: "Kettle Spaces Docker Compose"
+    volumes:
+      - app-data:/data
+
+volumes:
+  app-data:
