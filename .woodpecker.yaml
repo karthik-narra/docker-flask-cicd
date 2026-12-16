@@ -1,0 +1,12 @@
+steps:
+  - name: test-pipeline
+    image: alpine:3.22
+    commands:
+      - echo "Woodpecker CI pipeline started"
+      - echo "Repository cloned successfully"
+      - ls -la
+      - echo "Woodpecker CI test successful"
+
+when:
+  - event: push
+    branch: main
