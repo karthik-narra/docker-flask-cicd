@@ -1,11 +1,14 @@
 steps:
   - name: test-pipeline
     image: alpine:3.22
+    environment:
+      TEST_SECRET:
+        from_secret: test_secret
     commands:
       - echo "Woodpecker CI pipeline started"
-      - echo "Repository cloned successfully"
-      - ls -la
-      - echo "Woodpecker CI test successful"
+      - test "$TEST_SECRET" = "woodpecker-test"
+      - echo "Secret verification successful"
+      - echo "Pipeline completed successfully"
 
 when:
   - event: push
